@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://cgxl0hcs3ljhq"]
+
+[ext_resource type="Script" uid="uid://b3dxf7e5gd5nx" path="res://scenes/pause_menu.gd" id="1_jvnd5"]
+
+[node name="CanvasLayer" type="CanvasLayer"]
+script = ExtResource("1_jvnd5")

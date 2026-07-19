@@ -1,0 +1,252 @@
+{
+  "reference": 30.0,
+  "middle": 70.0,
+  "intermediary": 40.0,
+  "spritesheet": 30.0,
+  "removal_target": {
+    "reference": {
+      "min": null,
+      "max": null
+    },
+    "middle": {
+      "min": null,
+      "max": null
+    },
+    "intermediary": {
+      "min": null,
+      "max": null
+    },
+    "spritesheet": {
+      "min": null,
+      "max": null
+    }
+  },
+  "enabled": {
+    "reference": false,
+    "spritesheet": false,
+    "middle": true,
+    "intermediary": true
+  },
+  "per_reference": {
+    "middle_1_d": {
+      "threshold": 45.0,
+      "removal_target": {
+        "min": null,
+        "max": null
+      },
+      "sample_points": [
+        [
+          1,
+          1
+        ],
+        [
+          1720,
+          1
+        ],
+        [
+          11,
+          196
+        ],
+        [
+          205,
+          89
+        ],
+        [
+          477,
+          92
+        ],
+        [
+          647,
+          246
+        ],
+        [
+          882,
+          233
+        ],
+        [
+          1153,
+          202
+        ],
+        [
+          1273,
+          113
+        ],
+        [
+          1466,
+          193
+        ],
+        [
+          1670,
+          186
+        ]
+      ]
+    },
+    "middle_2_d": {
+      "threshold": 70.0,
+      "removal_target": {
+        "min": null,
+        "max": null
+      },
+      "sample_points": [
+        [
+          1,
+          1
+        ],
+        [
+          1720,
+          1
+        ],
+        [
+          11,
+          62
+        ],
+        [
+          164,
+          103
+        ],
+        [
+          345,
+          94
+        ],
+        [
+          617,
+          105
+        ],
+        [
+          848,
+          134
+        ],
+        [
+          1048,
+          93
+        ],
+        [
+          1239,
+          105
+        ],
+        [
+          1457,
+          114
+        ],
+        [
+          1658,
+          121
+        ]
+      ]
+    },
+    "intermediary_1_d": {
+      "threshold": 45.0,
+      "removal_target": {
+        "min": null,
+        "max": null
+      },
+      "sample_points": [
+        [
+          1,
+          1
+        ],
+        [
+          1720,
+          1
+        ],
+        [
+          21,
+          255
+        ],
+        [
+          232,
+          330
+        ],
+        [
+          370,
+          229
+        ],
+        [
+          497,
+          23
+        ],
+        [
+          850,
+          21
+        ],
+        [
+          981,
+          200
+        ],
+        [
+          1167,
+          268
+        ],
+        [
+          1368,
+          81
+        ],
+        [
+          1625,
+          85
+        ]
+      ]
+    },
+    "intermediary_2_d": {
+      "threshold": 30.0,
+      "removal_target": {
+        "min": null,
+        "max": null
+      },
+      "sample_points": [
+        [
+          1,
+          1
+        ],
+        [
+          357,
+          1
+        ],
+        [
+          853,
+          1
+        ],
+        [
+          1248,
+          1
+        ],
+        [
+          1720,
+          1
+        ],
+        [
+          9,
+          210
+        ],
+        [
+          221,
+          216
+        ],
+        [
+          264,
+          95
+        ],
+        [
+          770,
+          182
+        ],
+        [
+          901,
+          350
+        ],
+        [
+          1164,
+          273
+        ],
+        [
+          1382,
+          140
+        ],
+        [
+          1610,
+          146
+        ]
+      ]
+    }
+  }
+}

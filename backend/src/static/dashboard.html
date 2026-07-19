@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhaseGen — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080808;
+  --s0:       #0e0e0e;
+  --s1:       #141414;
+  --border:   #1e1e1e;
+  --b2:       #2a2a2a;
+  --green:    #39ff88;
+  --greendim: #0d3320;
+  --amber:    #ffb020;
+  --amberdim: #2a1e00;
+  --red:      #ff3355;
+  --reddim:   #2a0010;
+  --blue:     #38b6ff;
+  --text:     #c8c8c8;
+  --dim:      #555;
+  --mono:     'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--mono);font-size:12px;
+  display:grid;
+  grid-template-rows:48px 1fr;
+  grid-template-columns:280px 1fr 380px;
+}
+
+/* ── TOPBAR ── */
+#topbar{
+  grid-column:1/-1;
+  background:var(--s0);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 20px;gap:22px;
+}
+.logo{font-size:14px;font-weight:700;letter-spacing:.2em;color:var(--green);text-transform:uppercase}
+.logo em{color:var(--dim);font-style:normal}
+.pipe{color:var(--border)}
+.status-chip{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--b2);flex-shrink:0;transition:background .3s}
+.dot.on {background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot.off{background:var(--red)}
+.dot.busy{background:var(--amber);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+#clock{margin-left:auto;font-size:11px;color:var(--dim);letter-spacing:.08em}
+
+/* ── LEFT SIDEBAR ── */
+#left{
+  background:var(--s0);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.panel{padding:14px 14px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.panel-label{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.btn{
+  display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;
+  background:var(--s1);border:1px solid var(--border);
+  color:var(--text);font-family:var(--mono);font-size:11px;
+  cursor:pointer;transition:all .15s;text-align:left;margin-bottom:6px;letter-spacing:.04em;
+}
+.btn:last-child{margin-bottom:0}
+.btn:hover{border-color:var(--green);color:var(--green);background:var(--greendim)}
+.btn.danger:hover{border-color:var(--red);color:var(--red);background:var(--reddim)}
+.btn.scheduled{border-color:var(--amber);color:var(--amber);background:var(--amberdim)}
+.btn.scheduled:hover{border-color:var(--amber);color:var(--bg);background:var(--amber)}
+.btn:disabled{opacity:.3;pointer-events:none}
+.btn .i{width:16px;text-align:center;font-size:13px}
+
+/* ── METRICS ── */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.metric{background:var(--s1);border:1px solid var(--border);padding:8px 10px}
+.metric .val{font-size:22px;font-weight:700;color:var(--green);line-height:1}
+.metric .lbl{font-size:8px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+.metric.full{grid-column:1/-1}
+.metric .val.amber{color:var(--amber)}
+.provider-split{margin-top:10px}
+.provider-split .lbl{font-size:9px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.bar-wrap{height:5px;background:var(--border);display:flex;overflow:hidden}
+.bar-fill{height:100%;background:var(--green);transition:width .5s}
+.bar-fill.bar-gemini{background:var(--red)}
+.bar-fill.bar-openrouter{background:var(--blue)}
+.bar-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--dim);margin-top:3px;gap:4px}
+
+/* ── SUPABASE COUNTS ── */
+.db-counts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:8px}
+.db-count{background:var(--s1);border:1px solid var(--border);padding:6px 8px;text-align:center}
+.db-count .val{font-size:16px;font-weight:700;color:var(--blue);line-height:1}
+.db-count .lbl{font-size:8px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+
+/* ── LLM ROW ── */
+.llm-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}
+.llm-row:last-child{border-bottom:none}
+.llm-name{flex:1}
+.badge{font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--border)}
+.badge.online{border-color:var(--green);color:var(--green)}
+.badge.offline{border-color:var(--red);color:var(--red)}
+.badge.no_key{border-color:var(--dim);color:var(--dim)}
+.badge.checking{border-color:var(--amber);color:var(--amber)}
+.badge.error{border-color:var(--red);color:var(--red)}
+
+/* ── RECENT PHASES ── */
+.rp-list{display:flex;flex-direction:column;gap:4px}
+.rp-entry{display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--s1);border:1px solid var(--border);font-size:10px}
+.rp-biome{font-weight:600;flex:0 0 auto}
+.rp-enemy{color:var(--dim);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-time{color:var(--b2);font-size:9px;flex:0 0 auto}
+.rp-empty{color:var(--dim);font-size:10px;font-style:italic}
+
+/* ── MAIN AREA ── */
+#main{display:flex;flex-direction:column;overflow:hidden}
+
+/* ── GENERATION BANNER ── */
+#gen-banner{
+  display:none;background:var(--s0);border-bottom:2px solid var(--amberdim);
+  padding:12px 18px 10px;flex-shrink:0;
+}
+#gen-banner.visible{display:block}
+.bn-row1{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}
+.bn-biome{font-size:16px;font-weight:700;color:var(--amber);letter-spacing:.08em;text-transform:uppercase}
+.bn-cycle{margin-left:auto;font-size:10px;color:var(--dim);letter-spacing:.1em}
+.bn-row2{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:10px}
+.bn-enemy{color:var(--text)}
+.bn-provider{font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border:1px solid var(--b2);color:var(--dim)}
+.bn-step-row{display:flex;align-items:center;gap:8px;font-size:10px;margin-bottom:6px}
+.bn-step-lbl{color:var(--dim);white-space:nowrap}
+.bn-step-name{flex:1;color:var(--text);text-align:center}
+.bn-elapsed{color:var(--dim);white-space:nowrap}
+.bn-bar-wrap{height:2px;background:var(--border);margin-bottom:8px}
+.bn-bar-fill{height:100%;background:var(--amber);transition:width .4s ease}
+.bn-dots{display:flex;justify-content:space-between;padding:0 2px}
+.bdot-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:8px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;flex:1}
+.bdot-item:first-child{align-items:flex-start}
+.bdot-item:last-child{align-items:flex-end}
+.bdot{width:7px;height:7px;border-radius:50%;border:1px solid var(--b2);background:var(--s1);transition:all .3s}
+.bdot.done{background:var(--green);border-color:var(--green);box-shadow:0 0 4px var(--green)}
+.bdot.active{background:var(--amber);border-color:var(--amber);animation:blink 1s infinite}
+
+/* ── PROGRESS ── */
+#progress{height:2px;background:var(--border);overflow:hidden;display:none;flex-shrink:0}
+#progress.active{display:block}
+#progress .fill{height:100%;width:50%;background:var(--green);animation:slide 1.4s infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+
+/* ── TAB NAV ── */
+#tab-nav{
+  display:flex;border-bottom:1px solid var(--border);
+  background:var(--s0);flex-shrink:0;
+}
+.tab-btn{
+  padding:9px 18px;background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--dim);font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;cursor:pointer;transition:all .15s;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green)}
+.tab-refresh{
+  margin-left:auto;margin-right:12px;align-self:center;
+  padding:3px 10px;font-size:9px;letter-spacing:.1em;
+  border:1px solid var(--border);background:transparent;color:var(--dim);
+  cursor:pointer;font-family:var(--mono);transition:all .15s;
+}
+.tab-refresh:hover{border-color:var(--green);color:var(--green)}
+
+/* ── PANES ── */
+.pane{flex:1;overflow-y:auto;display:none}
+.pane.active{display:flex;flex-direction:column}
+
+/* ── DISTRIBUTION ── */
+#pane-dist.active{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;align-content:start;overflow-y:auto}
+.dist-card{background:var(--s1);border:1px solid var(--border);padding:12px 14px}
+.dist-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.dist-total{font-size:10px;color:var(--dim);margin-bottom:8px}
+.dist-total span{color:var(--green);font-weight:700}
+.bc-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bc-label{font-size:10px;color:var(--text);width:100px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-track{flex:1;height:6px;background:var(--border);overflow:hidden}
+.bc-fill{height:100%;background:var(--green);transition:width .6s ease}
+.bc-count{font-size:10px;color:var(--dim);width:28px;text-align:right;flex-shrink:0}
+.dist-empty{font-size:10px;color:var(--dim);font-style:italic}
+
+/* ── PERSISTENT METRICS PANE ── */
+#pane-metrics.active{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;align-content:start;overflow-y:auto}
+.mcard{background:var(--s1);border:1px solid var(--border);padding:12px 14px}
+.mcard.full{grid-column:1/-1}
+.mcard-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.mstat{font-size:26px;font-weight:700;color:var(--green);line-height:1}
+.mstat.amber{color:var(--amber)}
+.mstat-lbl{font-size:9px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.prov-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border);font-size:10px}
+.prov-row:last-child{border-bottom:none}
+.prov-name{flex:0 0 90px;font-weight:600;text-transform:capitalize}
+.prov-ok{color:var(--green);flex:0 0 52px;text-align:right}
+.prov-fail{color:var(--red);flex:0 0 52px;text-align:right}
+.prov-rate{color:var(--amber);flex:1;text-align:right;font-size:9px}
+
+/* ── ASSETS GRID ── */
+#pane-assets.active{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px;align-content:start;overflow-y:auto}
+.asset-card{background:var(--s1);border:1px solid var(--border);cursor:pointer;transition:border-color .15s;overflow:hidden}
+.asset-card:hover{border-color:var(--green)}
+.asset-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#050505;display:block}
+.asset-card .cinfo{padding:5px 8px;border-top:1px solid var(--border)}
+.asset-card .ctype{font-size:8px;color:var(--green);text-transform:uppercase;letter-spacing:.12em}
+.asset-card .cname{font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty-state{grid-column:1/-1;text-align:center;padding:60px 0;color:var(--dim);font-size:11px;letter-spacing:.06em}
+
+/* ── CHROMA KEY PANE ── */
+#pane-chroma.active{display:flex;flex-direction:column;gap:14px;padding:14px;overflow-y:auto}
+#pane-chroma .ck-card{margin:0}
+#pane-chroma .ck-grid{grid-template-columns:repeat(4,1fr)}
+
+/* ── LOGS PANEL ── */
+#logs-panel{background:var(--bg);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+#logs-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;flex-shrink:0}
+#logs-header .title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);flex:1}
+.log-tab{padding:3px 10px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);background:transparent;color:var(--dim);cursor:pointer;font-family:var(--mono);transition:all .15s}
+.log-tab.active{border-color:var(--green);color:var(--green)}
+.log-tab:hover{border-color:var(--text);color:var(--text)}
+.btn-xs{padding:3px 8px;font-size:9px;letter-spacing:.08em;border:1px solid var(--border);background:transparent;color:var(--dim);cursor:pointer;font-family:var(--mono);transition:all .15s}
+.btn-xs:hover{border-color:var(--green);color:var(--green)}
+.sess-back{padding:3px 10px;font-size:9px;letter-spacing:.1em;border:1px solid var(--border);background:transparent;color:var(--dim);cursor:pointer;font-family:var(--mono);transition:all .15s;margin-right:2px;flex-shrink:0}
+.sess-back:hover{border-color:var(--text);color:var(--text)}
+.sess-item{display:flex;align-items:baseline;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;gap:8px}
+.sess-item:last-child{border-bottom:none}
+.sess-item:hover{background:var(--s1)}
+.sess-name{font-size:10px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.sess-meta{font-size:9px;color:var(--dim);flex-shrink:0;white-space:nowrap}
+.sess-empty{font-size:10px;color:var(--dim);padding:24px;text-align:center;letter-spacing:.06em}
+#log-out{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:1px}
+#log-out.sess-list-mode{padding:0}
+.le{font-size:10px;line-height:1.7;color:var(--dim);word-break:break-all}
+.le.ok   .m{color:var(--green)}
+.le.err  .m{color:var(--red)}
+.le.warn .m{color:var(--amber)}
+.le.info .m{color:var(--text)}
+
+/* ── LIGHTBOX ── */
+#lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:99;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#lb.open{display:flex}
+#lb img{max-width:88vw;max-height:78vh;object-fit:contain;border:1px solid var(--border)}
+#lb .lbname{font-size:10px;color:var(--dim)}
+#lb .lbx{position:fixed;top:14px;right:18px;background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;font-family:var(--mono)}
+#lb .lbx:hover{color:var(--red)}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── CHROMA KEY CARD ── */
+.ck-card{margin:10px 14px 0;background:var(--s1);border:1px solid var(--border);border-top:2px solid var(--green);flex-shrink:0}
+.ck-card-header{padding:9px 12px 7px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:5px}
+.ck-card-title{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--green);font-weight:700}
+.ck-card-sub{font-size:8px;color:var(--dim);letter-spacing:.06em}
+.ck-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+.ck-cell{background:var(--s1);padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.ck-cell-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ck-cell-label{font-size:8px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:600}
+.ck-cell-input{width:100%;background:var(--bg);border:1px solid var(--b2);color:var(--text);font-family:var(--mono);font-size:14px;font-weight:700;padding:4px 6px;text-align:center}
+.ck-cell-input:focus{outline:none;border-color:var(--green);background:var(--greendim)}
+.ck-cell-desc{font-size:8px;color:var(--dim);letter-spacing:.02em;line-height:1.4}
+.ck-toggle{position:relative;display:inline-block;width:26px;height:14px;flex-shrink:0}
+.ck-toggle input{opacity:0;width:0;height:0;position:absolute}
+.ck-toggle .slider{position:absolute;inset:0;background:var(--b2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:.15s}
+.ck-toggle .slider::before{content:"";position:absolute;width:8px;height:8px;left:2px;top:2px;background:var(--dim);border-radius:50%;transition:.15s}
+.ck-toggle input:checked + .slider{background:var(--greendim);border-color:var(--green)}
+.ck-toggle input:checked + .slider::before{background:var(--green);transform:translateX(12px)}
+.ck-cell.ck-disabled .ck-cell-input,.ck-cell.ck-disabled .ck-cell-desc{opacity:.35}
+.ck-card-footer{padding:9px 12px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.ck-save-btn{flex:1;padding:7px 10px;background:var(--greendim);border:1px solid var(--green);color:var(--green);font-family:var(--mono);font-size:10px;letter-spacing:.1em;cursor:pointer;transition:all .15s;text-transform:uppercase}
+.ck-save-btn:hover{background:var(--green);color:var(--bg)}
+.ck-status{font-size:9px;color:var(--dim);text-align:right;flex-shrink:0;min-width:90px;transition:color .2s}
+.ck-section-sep{height:1px;background:var(--border)}
+.ck-section-label{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:7px 12px 4px}
+.ck-removal-grid{display:grid;grid-template-columns:1fr 54px 54px;gap:1px;background:var(--border)}
+.ck-rem-header{background:var(--s0);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:4px 6px;text-align:center}
+.ck-rem-header:first-child{text-align:left;padding-left:11px}
+.ck-rem-label{background:var(--s1);font-size:9px;color:var(--text);padding:5px 8px 5px 11px;display:flex;align-items:center}
+.ck-rem-input{background:var(--bg);border:none;color:var(--text);font-family:var(--mono);font-size:10px;font-weight:600;padding:4px 4px;text-align:center;width:100%}
+.ck-rem-input:focus{outline:none;background:var(--greendim);color:var(--green)}
+.ck-rem-input::placeholder{color:var(--b2)}
+
+/* ── PER-REFERENCE CHROMA KEY CARDS ── */
+.ck-ref-list{display:flex;flex-direction:column;gap:8px;padding:11px 12px}
+.ck-ref-card{background:var(--bg);border:1px solid var(--b2)}
+.ck-ref-card[open]{border-color:var(--green)}
+.ck-ref-card summary{padding:8px 11px;font-size:10px;letter-spacing:.06em;color:var(--text);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.ck-ref-card summary::-webkit-details-marker{display:none}
+.ck-ref-card summary:hover{color:var(--green)}
+.ck-ref-badge{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--green);border:1px solid var(--green);padding:1px 5px;margin-left:8px}
+.ck-ref-body{padding:11px;display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--border)}
+.ck-ref-row{display:flex;flex-direction:column;gap:4px}
+.ck-ref-row label{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.ck-ref-minmax{display:flex;gap:6px}
+.ck-ref-minmax .ck-rem-input{background:var(--bg);border:1px solid var(--b2)}
+.ck-ref-points{width:100%;background:var(--bg);border:1px solid var(--b2);color:var(--text);font-family:var(--mono);font-size:10px;padding:6px 8px;resize:vertical;box-sizing:border-box;line-height:1.5}
+.ck-ref-points:focus{outline:none;border-color:var(--green);background:var(--greendim)}
+.ck-ref-error{font-size:9px;color:var(--red);min-height:11px}
+.ck-ref-actions{display:flex;justify-content:flex-end}
+.ck-ref-clear{padding:4px 10px;background:none;border:1px solid var(--b2);color:var(--dim);font-family:var(--mono);font-size:9px;letter-spacing:.08em;cursor:pointer;text-transform:uppercase;transition:all .15s}
+.ck-ref-clear:hover{border-color:var(--red);color:var(--red)}
+.ck-per-ref-empty{padding:20px;text-align:center;font-size:10px;color:var(--dim);font-style:italic}
+</style>
+</head>
+<body>
+
+<header id="topbar">
+  <div class="logo">Phase<em>Gen</em></div>
+  <span class="pipe">|</span>
+  <div class="status-chip">
+    <div class="dot" id="d-comfy"></div>
+    <span id="l-comfy">ComfyUI</span>
+  </div>
+  <div class="status-chip">
+    <div class="dot" id="d-gen"></div>
+    <span id="l-gen">Aguardando</span>
+  </div>
+  <div id="clock"></div>
+</header>
+
+<!-- LEFT SIDEBAR -->
+<aside id="left">
+
+  <div class="panel">
+    <div class="panel-label">ComfyUI</div>
+    <button class="btn" onclick="startComfy()"><span class="i">▶</span>Iniciar ComfyUI</button>
+    <button class="btn danger" onclick="stopComfy()"><span class="i">■</span>Encerrar ComfyUI</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">Pipeline de Geração</div>
+    <button class="btn" id="btn-start" onclick="startGen()"><span class="i">◈</span>Iniciar Pipeline</button>
+    <button class="btn danger" id="btn-stop" onclick="stopGen()" disabled><span class="i">◉</span>Interromper Pipeline</button>
+    <button class="btn" id="btn-schedule-stop" onclick="scheduleStop()" disabled><span class="i">◷</span>Finalizar após este ciclo</button>
+    <div style="display:flex;gap:6px;margin-top:2px;align-items:center">
+      <input id="inp-interval" type="number" min="10" value="60"
+        style="flex:2;background:var(--s1);border:1px solid var(--border);color:var(--text);
+               font-family:var(--mono);font-size:13px;padding:8px 10px;min-width:40px;max-width:60px">
+      <button class="btn" style="margin:0;flex:1" onclick="setCycleInterval()">
+        <span class="i">⏱</span>Intervalo (s)
+      </button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">Métricas da Sessão</div>
+    <div class="metric-grid">
+      <div class="metric"><div class="val" id="m-cycles">0</div><div class="lbl">Ciclos</div></div>
+      <div class="metric"><div class="val" id="m-assets">0</div><div class="lbl">Assets</div></div>
+      <div class="metric full"><div class="val amber" id="m-time">—</div><div class="lbl">Duração — Último Ciclo</div></div>
+    </div>
+    <div class="provider-split">
+      <div class="lbl">Distribuição por Provedor</div>
+      <div class="bar-wrap">
+        <div class="bar-fill bar-groq"       id="bar-groq"       style="width:0%"></div>
+        <div class="bar-fill bar-gemini"     id="bar-gemini"     style="width:0%"></div>
+        <div class="bar-fill bar-openrouter" id="bar-openrouter" style="width:0%"></div>
+      </div>
+      <div class="bar-labels">
+        <span id="bar-lbl-groq">Groq 0</span>
+        <span id="bar-lbl-gemini">Gemini 0</span>
+        <span id="bar-lbl-openrouter">OpenRouter 0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">Banco de Dados — Supabase</div>
+    <div class="llm-row">
+      <span class="llm-name">Conexão</span>
+      <span class="badge checking" id="supa-badge">verificando</span>
+    </div>
+    <div class="db-counts">
+      <div class="db-count"><div class="val" id="s-phases">—</div><div class="lbl">Fases</div></div>
+      <div class="db-count"><div class="val" id="s-sprites">—</div><div class="lbl">Sprites</div></div>
+      <div class="db-count"><div class="val" id="s-bgs">—</div><div class="lbl">BGs</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">Provedores LLM</div>
+    <div id="llm-list">
+      <div class="llm-row"><span class="llm-name">Groq</span><span class="badge checking">verificando</span></div>
+      <div class="llm-row"><span class="llm-name">Gemini</span><span class="badge checking">verificando</span></div>
+    </div>
+  </div>
+
+  <div class="panel" style="flex:1">
+    <div class="panel-label">Histórico da Sessão</div>
+    <div class="rp-list" id="rp-list">
+      <div class="rp-empty">Nenhuma fase gerada nesta sessão</div>
+    </div>
+  </div>
+
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+
+  <div id="gen-banner">
+    <div class="bn-row1">
+      <span class="bn-biome" id="bn-biome">—</span>
+      <span class="bn-cycle" id="bn-cycle">Ciclo #—</span>
+    </div>
+    <div class="bn-row2">
+      <span class="bn-enemy" id="bn-enemy"></span>
+      <span class="bn-provider" id="bn-provider"></span>
+    </div>
+    <div class="bn-step-row">
+      <span class="bn-step-lbl" id="bn-step-lbl">Etapa —/4</span>
+      <span class="bn-step-name" id="bn-step-name">—</span>
+      <span class="bn-elapsed" id="bn-elapsed">0s</span>
+    </div>
+    <div class="bn-bar-wrap"><div class="bn-bar-fill" id="bn-bar-fill" style="width:0%"></div></div>
+    <div class="bn-dots">
+      <div class="bdot-item"><div class="bdot" id="bdot-1"></div><span>LLM</span></div>
+      <div class="bdot-item"><div class="bdot" id="bdot-2"></div><span>Personagem</span></div>
+      <div class="bdot-item"><div class="bdot" id="bdot-3"></div><span>Background</span></div>
+      <div class="bdot-item"><div class="bdot" id="bdot-4"></div><span>Supabase</span></div>
+    </div>
+  </div>
+
+  <div id="progress"><div class="fill"></div></div>
+
+  <div id="tab-nav">
+    <button class="tab-btn active" data-tab="dist"    onclick="switchTab('dist')">Distribuição</button>
+    <button class="tab-btn"        data-tab="assets"  onclick="switchTab('assets')">Assets Recentes</button>
+    <button class="tab-btn"        data-tab="metrics" onclick="switchTab('metrics')">Métricas</button>
+    <button class="tab-btn"        data-tab="chroma"  onclick="switchTab('chroma')">Chroma Key</button>
+    <button class="tab-refresh" onclick="refreshAll()">↺ Atualizar</button>
+  </div>
+
+  <div id="pane-dist"    class="pane active"></div>
+  <div id="pane-assets"  class="pane"></div>
+  <div id="pane-metrics" class="pane"></div>
+  <div id="pane-chroma"  class="pane"></div>
+
+</main>
+
+<!-- LOGS PANEL -->
+<section id="logs-panel">
+  <div id="logs-header">
+    <button class="sess-back" id="sess-back-btn" onclick="loadSessionList()" style="display:none">← Sessões</button>
+    <span class="title">Log de Execução</span>
+    <button class="log-tab active" id="lt-live" onclick="switchLogTab('live')">Tempo Real</button>
+    <button class="log-tab"        id="lt-hist" onclick="switchLogTab('history')">Histórico</button>
+    <button class="btn-xs" id="btn-clear-log" onclick="clearLogs()">Limpar</button>
+  </div>
+  <div id="log-out"></div>
+</section>
+
+<div id="lb" onclick="closeLb()">
+  <button class="lbx" onclick="closeLb()">✕</button>
+  <img id="lb-img" src="" alt="">
+  <div class="lbname" id="lb-name"></div>
+</div>
+
+<script>
+const API = 'http://localhost:5000';
+let autoScroll    = true;
+let ws;
+let logMode       = 'live';
+let elapsedSecs   = 0;
+let elapsedTimer  = null;
+let sessionPhases = [];
+let currentTab    = 'dist';
+let stopScheduled = false;
+
+// ── Clock ──────────────────────────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('pt-BR', {hour12: false});
+}, 1000);
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.tab-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.tab === name)
+  );
+  document.querySelectorAll('.pane').forEach(p =>
+    p.classList.toggle('active', p.id === 'pane-' + name)
+  );
+  if (name === 'assets')  loadAssets();
+  if (name === 'dist')    loadBreakdown();
+  if (name === 'metrics') loadMetrics();
+  if (name === 'chroma')  loadChromaReferenceScan();
+}
+
+// ── Log tab ────────────────────────────────────────────────────────────────
+function switchLogTab(mode) {
+  logMode = mode;
+  document.getElementById('lt-live').classList.toggle('active', mode === 'live');
+  document.getElementById('lt-hist').classList.toggle('active', mode === 'history');
+  document.getElementById('btn-clear-log').style.display = mode === 'live' ? '' : 'none';
+  if (mode === 'history') loadSessionList();
+  else {
+    _setBackBtn(false);
+    document.getElementById('log-out').classList.remove('sess-list-mode');
+    document.getElementById('log-out').innerHTML = '';
+    addLog('Modo tempo real ativado', 'ok');
+  }
+}
+
+function _setBackBtn(visible) {
+  document.getElementById('sess-back-btn').style.display = visible ? '' : 'none';
+}
+
+async function loadSessionList() {
+  _setBackBtn(false);
+  const out = document.getElementById('log-out');
+  out.classList.add('sess-list-mode');
+  out.innerHTML = '<div class="sess-empty">Carregando sessões...</div>';
+  try {
+    const r = await fetch(`${API}/api/logs/sessions`);
+    const sessions = await r.json();
+    if (!sessions.length) {
+      out.innerHTML = '<div class="sess-empty">Nenhum log de sessão encontrado</div>';
+      return;
+    }
+    out.innerHTML = sessions.map(s => {
+      const d   = new Date(s.mtime * 1000);
+      const dt  = d.toLocaleString('pt-BR', {
+        day:'2-digit', month:'2-digit', year:'2-digit',
+        hour:'2-digit', minute:'2-digit', second:'2-digit', hour12: false,
+      });
+      const sz  = s.size > 1024 ? (s.size / 1024).toFixed(1) + ' KB' : s.size + ' B';
+      const safe = encodeURIComponent(s.name);
+      return `<div class="sess-item" onclick="loadSessionFile('${safe}')">
+        <span class="sess-name">${s.name}</span>
+        <span class="sess-meta">${dt} &middot; ${sz}</span>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    out.innerHTML = '<div class="le err" style="padding:12px"><span class="m">Falha ao listar sessões</span></div>';
+  }
+}
+
+async function loadSessionFile(filename) {
+  _setBackBtn(true);
+  const out = document.getElementById('log-out');
+  out.classList.remove('sess-list-mode');
+  out.innerHTML = '<div class="le info"><span class="m">Carregando sessão...</span></div>';
+  try {
+    const r = await fetch(`${API}/api/logs/session/${filename}`);
+    if (!r.ok) {
+      out.innerHTML = '<div class="le err"><span class="m">Sessão não encontrada</span></div>';
+      return;
+    }
+    const lines = await r.json();
+    out.innerHTML = '';
+    renderLogLines(lines);
+  } catch(e) {
+    out.innerHTML = '<div class="le err"><span class="m">Falha ao carregar sessão</span></div>';
+  }
+}
+
+function renderLogLines(lines) {
+  const out = document.getElementById('log-out');
+  lines.forEach(raw => {
+    const lvl = /ERRO|Error|error/i.test(raw) ? 'err' :
+                /concluído|salvo|criado|upload|todos os/i.test(raw) ? 'ok' :
+                /warn|aviso|encerr/i.test(raw) ? 'warn' : 'info';
+    const el = document.createElement('div');
+    el.className = `le ${lvl}`;
+    el.innerHTML = `<span class="m">${raw}</span>`;
+    out.appendChild(el);
+  });
+  out.scrollTop = out.scrollHeight;
+}
+
+// ── Elapsed timer ──────────────────────────────────────────────────────────
+function startElapsedTimer() {
+  stopElapsedTimer();
+  elapsedSecs = 0;
+  elapsedTimer = setInterval(() => {
+    elapsedSecs++;
+    document.getElementById('bn-elapsed').textContent = elapsedSecs + 's';
+  }, 1000);
+}
+function stopElapsedTimer() {
+  if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+}
+
+// ── Banner ─────────────────────────────────────────────────────────────────
+function showBanner(biome, cycle) {
+  document.getElementById('gen-banner').classList.add('visible');
+  document.getElementById('bn-biome').textContent    = biome ? biome.toUpperCase() : '—';
+  document.getElementById('bn-cycle').textContent    = cycle ? `Ciclo #${cycle}` : 'Ciclo #—';
+  for (let i = 1; i <= 4; i++) document.getElementById(`bdot-${i}`).className = 'bdot';
+  document.getElementById('bn-bar-fill').style.width = '0%';
+  document.getElementById('bn-step-lbl').textContent  = 'Etapa —/4';
+  document.getElementById('bn-step-name').textContent = '—';
+  document.getElementById('bn-elapsed').textContent   = '0s';
+}
+function hideBanner() {
+  document.getElementById('gen-banner').classList.remove('visible');
+  stopElapsedTimer();
+}
+function updateBannerStep(index, total, label) {
+  document.getElementById('bn-step-lbl').textContent  = `Etapa ${index}/${total}`;
+  document.getElementById('bn-step-name').textContent = label;
+  document.getElementById('bn-bar-fill').style.width  = Math.round((index/total)*100) + '%';
+  for (let i = 1; i <= 4; i++) {
+    const d = document.getElementById(`bdot-${i}`);
+    d.className = i < index ? 'bdot done' : i === index ? 'bdot active' : 'bdot';
+  }
+}
+function updateBannerMeta(enemy, provider) {
+  if (enemy)    document.getElementById('bn-enemy').textContent    = enemy;
+  if (provider) document.getElementById('bn-provider').textContent = provider;
+}
+
+// ── Session history ────────────────────────────────────────────────────────
+const BIOME_COLORS = {
+  volcanic:'#ff4d1a', snow:'#b3e0ff', desert:'#ffcc33', forest:'#33cc55',
+  swamp:'#66b333', cave:'#8066cc', ocean:'#1a99ff', graveyard:'#9999b3',
+  jungle:'#1aff66', fire:'#ff6600',
+};
+function addSessionPhase(biome, enemy, elapsed) {
+  sessionPhases.unshift({biome, enemy, elapsed});
+  if (sessionPhases.length > 8) sessionPhases.pop();
+  renderSessionHistory();
+}
+function renderSessionHistory() {
+  const list = document.getElementById('rp-list');
+  if (!sessionPhases.length) {
+    list.innerHTML = '<div class="rp-empty">Nenhuma fase gerada nesta sessão</div>';
+    return;
+  }
+  list.innerHTML = sessionPhases.map(p => {
+    const color = BIOME_COLORS[p.biome] || '#38b6ff';
+    return `<div class="rp-entry">
+      <span class="rp-biome" style="color:${color}">${p.biome.toUpperCase()}</span>
+      <span class="rp-enemy">${p.enemy || ''}</span>
+      <span class="rp-time">${p.elapsed}s</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Breakdown charts ───────────────────────────────────────────────────────
+function renderBreakdown(containerId, data, total, label) {
+  const el = document.getElementById(containerId);
+  if (!data || !Object.keys(data).length) {
+    el.innerHTML = '<div class="dist-empty">Sem dados disponíveis</div>';
+    return;
+  }
+  const max = Math.max(...Object.values(data));
+  el.innerHTML = `<div class="dist-title">${label}</div>` +
+    Object.entries(data).map(([key, count]) => {
+      const pct = max > 0 ? Math.round((count/max)*100) : 0;
+      return `<div class="bc-row">
+        <div class="bc-label" title="${key}">${key}</div>
+        <div class="bc-track"><div class="bc-fill" style="width:${pct}%"></div></div>
+        <div class="bc-count">${count}</div>
+      </div>`;
+    }).join('');
+}
+
+async function loadBreakdown() {
+  ['biome','provider','body','movement'].forEach(k => {
+    const el = document.getElementById('bc-' + k);
+    if (el) el.innerHTML = '<div class="dist-empty">Carregando...</div>';
+  });
+  try {
+    const r = await fetch(`${API}/api/supabase-breakdown`);
+    const d = await r.json();
+    if (d.error) return;
+    renderBreakdown('bc-biome',    d.by_biome,     d.total, `Por Bioma — ${d.total} fases`);
+    renderBreakdown('bc-provider', d.by_provider,  d.total, 'Por Provedor LLM');
+    renderBreakdown('bc-body',     d.by_body_type, d.total, 'Por Tipo de Corpo');
+    renderBreakdown('bc-movement', d.by_movement,  d.total, 'Por Tipo de Movimento');
+  } catch(e) {}
+}
+
+function buildDistPane() {
+  const pane = document.getElementById('pane-dist');
+  pane.innerHTML = `
+    <div class="dist-card"><div id="bc-biome"   ><div class="dist-empty">Carregando...</div></div></div>
+    <div class="dist-card"><div id="bc-provider"><div class="dist-empty">Carregando...</div></div></div>
+    <div class="dist-card"><div id="bc-body"    ><div class="dist-empty">Carregando...</div></div></div>
+    <div class="dist-card"><div id="bc-movement"><div class="dist-empty">Carregando...</div></div></div>
+  `;
+}
+
+// ── WebSocket ──────────────────────────────────────────────────────────────
+function connect() {
+  ws = new WebSocket('ws://localhost:5000/ws');
+  ws.onopen    = () => addLog('WebSocket conectado', 'ok');
+  ws.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if (d.type === 'init') {
+      if (logMode === 'live') d.logs.forEach(l => addRaw(l));
+    } else if (d.type === 'log') {
+      if (logMode === 'live') addRaw(d.msg, d.level);
+    } else if (d.type === 'step') {
+      updateBannerStep(d.index, d.total, d.label);
+    } else if (d.type === 'cycle_start') {
+      showBanner(d.biome, d.cycle);
+      showProgress(true);
+      startElapsedTimer();
+    } else if (d.type === 'cycle_done') {
+      for (let i = 1; i <= 4; i++) document.getElementById(`bdot-${i}`).className = 'bdot done';
+      document.getElementById('bn-bar-fill').style.width = '100%';
+      stopElapsedTimer();
+      setTimeout(hideBanner, 2000);
+      showProgress(false);
+      if (currentTab === 'assets') loadAssets();
+      updateStats(d.stats);
+      addSessionPhase(d.biome, d.enemy, d.elapsed);
+      loadBreakdown();
+      pollSupabase();
+    } else if (d.type === 'metrics_updated') {
+      if (currentTab === 'metrics') loadMetrics();
+    } else if (d.type === 'stop_scheduled') {
+      setStopScheduled(d.active);
+    } else if (d.type === 'error') {
+      addLog('Erro no pipeline: ' + d.msg, 'err');
+      hideBanner();
+      showProgress(false);
+    }
+  };
+  ws.onclose = () => { addLog('Reconectando ao WebSocket...', 'warn'); setTimeout(connect, 3000); };
+}
+
+// ── Logs ───────────────────────────────────────────────────────────────────
+function addRaw(raw, level) {
+  if (logMode !== 'live' && !level) return;
+  const lvl = level || (
+    /ERRO|Error|error/i.test(raw) ? 'err' :
+    /concluído|salvo|criado|upload|todos os/i.test(raw) ? 'ok' :
+    /warn|aviso|encerr/i.test(raw) ? 'warn' : 'info'
+  );
+  const el = document.createElement('div');
+  el.className = `le ${lvl}`;
+  el.innerHTML = `<span class="m">${raw}</span>`;
+  const out = document.getElementById('log-out');
+  out.appendChild(el);
+  if (autoScroll) out.scrollTop = out.scrollHeight;
+}
+function addLog(msg, lvl = 'info') {
+  const ts = new Date().toLocaleTimeString('pt-BR', {hour12: false});
+  addRaw(`[${ts}] ${msg}`, lvl);
+}
+function clearLogs() { document.getElementById('log-out').innerHTML = ''; }
+
+// ── Status polling ─────────────────────────────────────────────────────────
+async function pollStatus() {
+  try {
+    const r = await fetch(`${API}/api/status`);
+    const s = await r.json();
+
+    document.getElementById('d-comfy').className = 'dot ' + (s.comfyui ? 'on' : 'off');
+    document.getElementById('l-comfy').textContent = s.comfyui ? 'ComfyUI Online' : 'ComfyUI Offline';
+
+    const bs  = document.getElementById('btn-start');
+    const bst = document.getElementById('btn-stop');
+    const dg  = document.getElementById('d-gen');
+    const lg  = document.getElementById('l-gen');
+
+    const bss = document.getElementById('btn-schedule-stop');
+    if (s.generating) {
+      dg.className   = 'dot busy';
+      lg.textContent = 'Processando...';
+      bs.disabled = true; bst.disabled = false; bss.disabled = false;
+      showProgress(true);
+      if (s.stop_requested !== undefined && s.stop_requested !== stopScheduled)
+        setStopScheduled(s.stop_requested);
+      const cur = s.current;
+      if (cur && cur.biome) {
+        const banner = document.getElementById('gen-banner');
+        if (!banner.classList.contains('visible')) {
+          showBanner(cur.biome, cur.cycle);
+          startElapsedTimer();
+        }
+        if (cur.step_index > 0) updateBannerStep(cur.step_index, cur.step_total, cur.step || '—');
+        if (cur.enemy) updateBannerMeta(cur.enemy, cur.provider);
+      }
+    } else {
+      dg.className   = 'dot off';
+      lg.textContent = 'Aguardando';
+      bs.disabled = false; bst.disabled = true; bss.disabled = true;
+      showProgress(false);
+      hideBanner();
+      if (stopScheduled) setStopScheduled(false);
+    }
+    if (s.stats) updateStats(s.stats);
+  } catch(e) {}
+}
+
+function updateStats(st) {
+  document.getElementById('m-cycles').textContent = st.total_cycles;
+  document.getElementById('m-assets').textContent  = st.total_assets;
+  document.getElementById('m-time').textContent    = st.last_cycle_secs ? st.last_cycle_secs + 's' : '—';
+  const g = st.provider_counts.GroqProvider       || 0;
+  const m = st.provider_counts.GeminiProvider     || 0;
+  const o = st.provider_counts.OpenRouterProvider || 0;
+  const t = g + m + o || 1;
+  document.getElementById('bar-groq').style.width           = Math.round((g/t)*100) + '%';
+  document.getElementById('bar-gemini').style.width         = Math.round((m/t)*100) + '%';
+  document.getElementById('bar-openrouter').style.width     = Math.round((o/t)*100) + '%';
+  document.getElementById('bar-lbl-groq').textContent       = `Groq ${g}`;
+  document.getElementById('bar-lbl-gemini').textContent     = `Gemini ${m}`;
+  document.getElementById('bar-lbl-openrouter').textContent = `OpenRouter ${o}`;
+}
+
+function showProgress(on) {
+  document.getElementById('progress').className = on ? 'active' : '';
+}
+
+// ── LLM status ─────────────────────────────────────────────────────────────
+async function pollLLM() {
+  try {
+    const r = await fetch(`${API}/api/llm-status`);
+    const d = await r.json();
+    const labels = {online:'Online', offline:'Offline', no_key:'Sem chave', error:'Erro'};
+    document.getElementById('llm-list').innerHTML =
+      Object.entries(d).map(([name, status]) =>
+        `<div class="llm-row">
+          <span class="llm-name">${name}</span>
+          <span class="badge ${status}">${labels[status] || status}</span>
+        </div>`
+      ).join('');
+  } catch(e) {}
+}
+
+// ── Supabase status ─────────────────────────────────────────────────────────
+async function pollSupabase() {
+  try {
+    const r = await fetch(`${API}/api/supabase-status`);
+    const d = await r.json();
+    const badge = document.getElementById('supa-badge');
+    badge.className   = `badge ${d.status}`;
+    badge.textContent = d.status === 'online' ? 'Online' : d.status === 'no_key' ? 'Sem chave' : 'Offline';
+    if (d.phases      != null) document.getElementById('s-phases').textContent  = d.phases;
+    if (d.sprites     != null) document.getElementById('s-sprites').textContent = d.sprites;
+    if (d.backgrounds != null) document.getElementById('s-bgs').textContent     = d.backgrounds;
+  } catch(e) {}
+}
+
+// ── ComfyUI ────────────────────────────────────────────────────────────────
+async function startComfy() {
+  addLog('Iniciando ComfyUI...', 'info');
+  await fetch(`${API}/api/comfyui/start`, {method:'POST'});
+}
+async function stopComfy() {
+  addLog('Encerrando ComfyUI...', 'warn');
+  await fetch(`${API}/api/comfyui/stop`, {method:'POST'});
+}
+
+// ── Pipeline ───────────────────────────────────────────────────────────────
+async function startGen() {
+  addLog('Iniciando pipeline de geração...', 'info');
+  const r = await fetch(`${API}/api/generate/start`, {method:'POST'});
+  const d = await r.json();
+  addLog(d.msg, d.ok ? 'ok' : 'warn');
+}
+async function stopGen() {
+  addLog('Interrompendo pipeline...', 'warn');
+  const r = await fetch(`${API}/api/generate/stop`, {method:'POST'});
+  const d = await r.json();
+  addLog(d.msg, d.ok ? 'ok' : 'warn');
+}
+async function scheduleStop() {
+  const r = await fetch(`${API}/api/generate/schedule-stop`, {method:'POST'});
+  const d = await r.json();
+  if (d.ok) setStopScheduled(d.scheduled);
+}
+function setStopScheduled(active) {
+  stopScheduled = active;
+  const btn = document.getElementById('btn-schedule-stop');
+  if (active) {
+    btn.className = 'btn scheduled';
+    btn.innerHTML = '<span class="i">◷</span>Parada agendada...';
+  } else {
+    btn.className = 'btn';
+    btn.innerHTML = '<span class="i">◷</span>Finalizar após este ciclo';
+  }
+}
+
+// ── Assets ─────────────────────────────────────────────────────────────────
+async function loadAssets() {
+  const pane = document.getElementById('pane-assets');
+  try {
+    const r = await fetch(`${API}/api/recent-assets`);
+    const assets = await r.json();
+    if (!assets.length) {
+      pane.innerHTML = '<div class="empty-state">Nenhum asset disponível</div>';
+      return;
+    }
+    pane.innerHTML = '';
+    assets.forEach(a => {
+      const card = document.createElement('div');
+      card.className = 'asset-card';
+      card.innerHTML = `
+        <img src="${API}${a.url}" loading="lazy" alt="${a.name}">
+        <div class="cinfo">
+          <div class="ctype">${a.type}</div>
+          <div class="cname">${a.name}</div>
+        </div>`;
+      card.onclick = () => openLb(`${API}${a.url}`, a.name);
+      pane.appendChild(card);
+    });
+  } catch(e) { addLog('Falha ao carregar assets', 'err'); }
+}
+
+function refreshAll() {
+  pollSupabase();
+  loadBreakdown();
+  if (currentTab === 'assets')  loadAssets();
+  if (currentTab === 'metrics') loadMetrics();
+}
+
+// ── Persistent metrics ─────────────────────────────────────────────────────
+async function loadMetrics() {
+  try {
+    const r = await fetch(`${API}/api/metrics`);
+    renderMetrics(await r.json());
+  } catch(e) {}
+}
+
+function renderMetrics(d) {
+  const pane = document.getElementById('pane-metrics');
+  if (!pane) return;
+
+  const biomes   = Object.entries(d.biome_distribution   || {}).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a);
+  const maxBiome = biomes.length ? biomes[0][1] : 1;
+
+  const bodyEntries = Object.entries(d.body_type_distribution || {});
+  const totalBT     = bodyEntries.reduce((s,[,v])=>s+v,0)||1;
+
+  const provRows = Object.entries(d.provider_stats || {}).map(([p,s])=>{
+    const tot  = s.success+s.failure;
+    const rate = tot>0 ? Math.round(s.failure/tot*100) : 0;
+    return `<div class="prov-row">
+      <span class="prov-name">${p}</span>
+      <span class="prov-ok">✓ ${s.success}</span>
+      <span class="prov-fail">✗ ${s.failure}</span>
+      <span class="prov-rate">${rate}% falhas</span>
+    </div>`;
+  }).join('');
+
+  pane.innerHTML = `
+    <div class="mcard">
+      <div class="mstat">${d.total_cycles??0}</div>
+      <div class="mstat-lbl">Ciclos Totais</div>
+    </div>
+    <div class="mcard">
+      <div class="mstat amber">${(d.avg_generation_time_seconds??0).toFixed(1)}s</div>
+      <div class="mstat-lbl">Média por Ciclo</div>
+    </div>
+    <div class="mcard">
+      <div class="mstat">${d.total_retries??0}</div>
+      <div class="mstat-lbl">Retentativas Totais</div>
+    </div>
+    <div class="mcard"></div>
+    <div class="mcard full">
+      <div class="mcard-title">Tipo de Corpo</div>
+      ${bodyEntries.map(([bt,count])=>{
+        const pct=Math.round(count/totalBT*100);
+        return `<div class="bc-row">
+          <div class="bc-label">${bt}</div>
+          <div class="bc-track"><div class="bc-fill" style="width:${pct}%"></div></div>
+          <div class="bc-count">${count}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="mcard full">
+      <div class="mcard-title">Biomas (mais gerados primeiro)</div>
+      ${biomes.length
+        ? biomes.map(([b,count])=>{
+            const pct=Math.round(count/maxBiome*100);
+            return `<div class="bc-row">
+              <div class="bc-label">${b}</div>
+              <div class="bc-track"><div class="bc-fill" style="width:${pct}%"></div></div>
+              <div class="bc-count">${count}</div>
+            </div>`;
+          }).join('')
+        : '<div class="dist-empty">Sem dados ainda</div>'}
+    </div>
+    <div class="mcard full">
+      <div class="mcard-title">Provedores LLM — sucesso / falha</div>
+      ${provRows||'<div class="dist-empty">Sem dados ainda</div>'}
+    </div>
+    <div class="mcard full" style="text-align:center;padding:10px 14px">
+      <button class="btn danger" style="width:auto;margin:0 auto"
+              onclick="resetMetrics()">
+        <span class="i">⊘</span>Resetar Métricas
+      </button>
+    </div>
+  `;
+}
+
+async function resetMetrics() {
+  if (!confirm('Resetar todas as métricas acumuladas?\nEsta ação não pode ser desfeita.')) return;
+  try {
+    const r = await fetch(`${API}/api/metrics/reset`, {method:'POST'});
+    const d = await r.json();
+    if (d.ok) { addLog('Métricas resetadas', 'warn'); loadMetrics(); }
+  } catch(e) { addLog('Falha ao resetar métricas', 'err'); }
+}
+
+// ── Lightbox ───────────────────────────────────────────────────────────────
+function openLb(url, name) {
+  document.getElementById('lb-img').src             = url;
+  document.getElementById('lb-name').textContent    = name;
+  document.getElementById('lb').classList.add('open');
+}
+function closeLb() { document.getElementById('lb').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+
+// ── Chroma Key ─────────────────────────────────────────────────────────────
+const _CK_LAYERS = ['reference', 'middle', 'intermediary', 'spritesheet'];
+const _CK_BG_LAYERS = ['middle', 'intermediary'];
+let _ckPerReference      = {};
+let _ckGlobalSamplePoints = {};
+
+function buildChromaPane() {
+  const pane = document.getElementById('pane-chroma');
+  pane.innerHTML = `
+    <div class="ck-card">
+      <div class="ck-card-header">
+        <span class="ck-card-title">Configuração Global</span>
+        <span class="ck-card-sub">— Threshold por Camada (fallback)</span>
+      </div>
+      <div class="ck-grid">
+        <div class="ck-cell" id="ck-reference-cell">
+          <div class="ck-cell-head">
+            <div class="ck-cell-label">Reference Frame</div>
+            <label class="ck-toggle">
+              <input type="checkbox" id="ck-reference-enabled" checked onchange="_ckToggleCell('reference')">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <input type="number" class="ck-cell-input" id="ck-reference-thr" min="0" max="255" step="0.5" value="30">
+          <div class="ck-cell-desc">Frame de referência do personagem</div>
+        </div>
+        <div class="ck-cell" id="ck-middle-cell">
+          <div class="ck-cell-head">
+            <div class="ck-cell-label">Middle Layer</div>
+            <label class="ck-toggle">
+              <input type="checkbox" id="ck-middle-enabled" checked onchange="_ckToggleCell('middle')">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <input type="number" class="ck-cell-input" id="ck-middle-thr" min="0" max="255" step="0.5" value="30">
+          <div class="ck-cell-desc">Camada intermediária média do BG</div>
+        </div>
+        <div class="ck-cell" id="ck-intermediary-cell">
+          <div class="ck-cell-head">
+            <div class="ck-cell-label">Intermediary</div>
+            <label class="ck-toggle">
+              <input type="checkbox" id="ck-intermediary-enabled" checked onchange="_ckToggleCell('intermediary')">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <input type="number" class="ck-cell-input" id="ck-intermediary-thr" min="0" max="255" step="0.5" value="30">
+          <div class="ck-cell-desc">Camada intermediária do background</div>
+        </div>
+        <div class="ck-cell" id="ck-spritesheet-cell">
+          <div class="ck-cell-head">
+            <div class="ck-cell-label">Spritesheet</div>
+            <label class="ck-toggle">
+              <input type="checkbox" id="ck-spritesheet-enabled" checked onchange="_ckToggleCell('spritesheet')">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <input type="number" class="ck-cell-input" id="ck-spritesheet-thr" min="0" max="255" step="0.5" value="30">
+          <div class="ck-cell-desc">Spritesheet animada do personagem</div>
+        </div>
+      </div>
+      <div class="ck-section-sep"></div>
+      <div class="ck-section-label">Margem de Remoção</div>
+      <div class="ck-removal-grid">
+        <div class="ck-rem-header">Camada</div>
+        <div class="ck-rem-header">Mín %</div>
+        <div class="ck-rem-header">Máx %</div>
+
+        <div class="ck-rem-label">Reference</div>
+        <input type="number" class="ck-rem-input" id="ck-reference-min" min="0" max="100" step="0.25" value="86.5">
+        <input type="number" class="ck-rem-input" id="ck-reference-max" min="0" max="100" step="0.25" value="87.75">
+
+        <div class="ck-rem-label">Middle</div>
+        <input type="number" class="ck-rem-input" id="ck-middle-min" min="0" max="100" step="0.25" placeholder="—">
+        <input type="number" class="ck-rem-input" id="ck-middle-max" min="0" max="100" step="0.25" placeholder="—">
+
+        <div class="ck-rem-label">Intermediary</div>
+        <input type="number" class="ck-rem-input" id="ck-intermediary-min" min="0" max="100" step="0.25" placeholder="—">
+        <input type="number" class="ck-rem-input" id="ck-intermediary-max" min="0" max="100" step="0.25" placeholder="—">
+
+        <div class="ck-rem-label">Spritesheet</div>
+        <input type="number" class="ck-rem-input" id="ck-spritesheet-min" min="0" max="100" step="0.25" placeholder="—">
+        <input type="number" class="ck-rem-input" id="ck-spritesheet-max" min="0" max="100" step="0.25" placeholder="—">
+      </div>
+      <div class="ck-card-footer">
+        <button class="ck-save-btn" onclick="saveChromaConfig()">✓ Salvar</button>
+        <div class="ck-status" id="ck-status"></div>
+      </div>
+    </div>
+
+    <div class="ck-card">
+      <div class="ck-card-header">
+        <span class="ck-card-title">Configuração por Referência</span>
+        <span class="ck-card-sub">— Imagens de Background (middle / intermediary)</span>
+      </div>
+      <div id="ck-ref-list" class="ck-ref-list">
+        <div class="ck-per-ref-empty">Carregando...</div>
+      </div>
+      <div class="ck-card-footer">
+        <button class="ck-save-btn" onclick="savePerReferenceConfig()">✓ Salvar Tudo</button>
+        <div class="ck-status" id="ck-per-ref-status"></div>
+      </div>
+    </div>
+  `;
+}
+
+function _ckToggleCell(layer) {
+  const enabled = document.getElementById(`ck-${layer}-enabled`).checked;
+  document.getElementById(`ck-${layer}-cell`).classList.toggle('ck-disabled', !enabled);
+}
+
+async function loadChromaConfig() {
+  try {
+    const r = await fetch(`${API}/api/chroma-config`);
+    const d = await r.json();
+    document.getElementById('ck-reference-thr').value    = d.reference    ?? 30;
+    document.getElementById('ck-middle-thr').value       = d.middle       ?? 30;
+    document.getElementById('ck-intermediary-thr').value = d.intermediary ?? 30;
+    document.getElementById('ck-spritesheet-thr').value  = d.spritesheet  ?? 30;
+    const rt = d.removal_target ?? {};
+    for (const layer of _CK_LAYERS) {
+      const t = rt[layer] ?? {};
+      const minEl = document.getElementById(`ck-${layer}-min`);
+      const maxEl = document.getElementById(`ck-${layer}-max`);
+      if (minEl) minEl.value = t.min != null ? t.min : '';
+      if (maxEl) maxEl.value = t.max != null ? t.max : '';
+    }
+    const en = d.enabled ?? {};
+    for (const layer of _CK_LAYERS) {
+      const isEnabled = en[layer] !== false;
+      document.getElementById(`ck-${layer}-enabled`).checked = isEnabled;
+      document.getElementById(`ck-${layer}-cell`).classList.toggle('ck-disabled', !isEnabled);
+    }
+    _ckPerReference = d.per_reference ?? {};
+  } catch(e) {}
+}
+async function saveChromaConfig() {
+  const st = document.getElementById('ck-status');
+  const removal_target = {};
+  for (const layer of _CK_LAYERS) {
+    const minRaw = document.getElementById(`ck-${layer}-min`)?.value.trim() ?? '';
+    const maxRaw = document.getElementById(`ck-${layer}-max`)?.value.trim() ?? '';
+    removal_target[layer] = {
+      min: minRaw !== '' ? parseFloat(minRaw) : null,
+      max: maxRaw !== '' ? parseFloat(maxRaw) : null,
+    };
+  }
+  const enabled = {};
+  for (const layer of _CK_LAYERS) {
+    enabled[layer] = document.getElementById(`ck-${layer}-enabled`).checked;
+  }
+  try {
+    const r = await fetch(`${API}/api/chroma-config`, {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        reference:    parseFloat(document.getElementById('ck-reference-thr').value)    || 30,
+        middle:       parseFloat(document.getElementById('ck-middle-thr').value)       || 30,
+        intermediary: parseFloat(document.getElementById('ck-intermediary-thr').value) || 30,
+        spritesheet:  parseFloat(document.getElementById('ck-spritesheet-thr').value)  || 30,
+        removal_target,
+        enabled,
+      }),
+    });
+    const d = await r.json();
+    st.textContent = d.ok ? '✓ Configurações salvas' : 'Erro ao salvar';
+    st.style.color = d.ok ? 'var(--green)' : 'var(--red)';
+  } catch(e) {
+    st.textContent = 'Erro de conexão';
+    st.style.color = 'var(--red)';
+  }
+  setTimeout(() => { st.textContent = ''; }, 3000);
+}
+
+// ── Chroma Key: per-reference configuration ────────────────────────────────
+async function loadChromaReferenceScan() {
+  const list = document.getElementById('ck-ref-list');
+  if (!list) return;
+  list.innerHTML = '<div class="ck-per-ref-empty">Carregando...</div>';
+  try {
+    const r = await fetch(`${API}/api/chroma-reference-scan`);
+    const d = await r.json();
+    _ckGlobalSamplePoints = d.sample_points ?? {};
+
+    const entries = [];
+    for (const layer of _CK_BG_LAYERS) {
+      for (const name of (d[layer] ?? [])) entries.push({ name, layer });
+    }
+
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="ck-per-ref-empty">Nenhuma imagem de referência encontrada</div>';
+      return;
+    }
+    list.innerHTML = entries.map(e => _renderRefCard(e.name, e.layer)).join('');
+  } catch(e) {
+    list.innerHTML = '<div class="ck-per-ref-empty">Erro ao carregar referências</div>';
+  }
+}
+
+function _renderRefCard(name, layer) {
+  const per        = _ckPerReference[name];
+  const overridden = !!per;
+
+  const globalThr = document.getElementById(`ck-${layer}-thr`)?.value ?? 30;
+  const globalMin = document.getElementById(`ck-${layer}-min`)?.value ?? '';
+  const globalMax = document.getElementById(`ck-${layer}-max`)?.value ?? '';
+  const globalPts = (_ckGlobalSamplePoints[layer] ?? []).map(p => `${p[0]}, ${p[1]}`).join('\n');
+
+  const thr = per ? (per.threshold ?? globalThr) : globalThr;
+  const min = per ? (per.removal_target?.min ?? '') : globalMin;
+  const max = per ? (per.removal_target?.max ?? '') : globalMax;
+  const pts = (per && per.sample_points && per.sample_points.length)
+    ? per.sample_points.map(p => `${p[0]}, ${p[1]}`).join('\n')
+    : globalPts;
+
+  return `
+    <details class="ck-ref-card" data-ref="${name}" data-layer="${layer}" data-overridden="${overridden}">
+      <summary>${name}${overridden ? '<span class="ck-ref-badge">override</span>' : ''}</summary>
+      <div class="ck-ref-body">
+        <div class="ck-ref-row">
+          <label>Threshold</label>
+          <input type="number" class="ck-cell-input ck-ref-thr" min="0" max="255" step="0.5" value="${thr}" oninput="_ckRefMark(this)">
+        </div>
+        <div class="ck-ref-row">
+          <label>Margem de Remoção — Mín % / Máx %</label>
+          <div class="ck-ref-minmax">
+            <input type="number" class="ck-rem-input ck-ref-min" min="0" max="100" step="0.25" value="${min}" placeholder="—" oninput="_ckRefMark(this)">
+            <input type="number" class="ck-rem-input ck-ref-max" min="0" max="100" step="0.25" value="${max}" placeholder="—" oninput="_ckRefMark(this)">
+          </div>
+        </div>
+        <div class="ck-ref-row">
+          <label>Sample Points — um par "x, y" por linha</label>
+          <textarea class="ck-ref-points" rows="4" oninput="_ckRefMark(this)">${pts}</textarea>
+        </div>
+        <div class="ck-ref-error"></div>
+        <div class="ck-ref-actions">
+          <button class="ck-ref-clear" onclick="clearRefConfig('${name}')">Limpar</button>
+        </div>
+      </div>
+    </details>
+  `;
+}
+
+function _ckRefMark(el) {
+  el.closest('.ck-ref-card').dataset.overridden = 'true';
+}
+
+async function clearRefConfig(name) {
+  delete _ckPerReference[name];
+  try {
+    const r = await fetch(`${API}/api/chroma-per-reference`, {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ per_reference: _ckPerReference }),
+    });
+    const d = await r.json();
+    if (d.ok) addLog(`Configuração de referência '${name}' removida (fallback global)`, 'warn');
+  } catch(e) {}
+  loadChromaReferenceScan();
+}
+
+async function savePerReferenceConfig() {
+  const st = document.getElementById('ck-per-ref-status');
+  const cards = document.querySelectorAll('#ck-ref-list .ck-ref-card');
+  const per_reference = {};
+  let invalid = false;
+
+  for (const card of cards) {
+    const errEl = card.querySelector('.ck-ref-error');
+    if (errEl) errEl.textContent = '';
+    if (card.dataset.overridden !== 'true') continue;
+
+    const name    = card.dataset.ref;
+    const thr     = parseFloat(card.querySelector('.ck-ref-thr').value);
+    const minRaw  = card.querySelector('.ck-ref-min').value.trim();
+    const maxRaw  = card.querySelector('.ck-ref-max').value.trim();
+    const ptsRaw  = card.querySelector('.ck-ref-points').value;
+
+    const sample_points = [];
+    const lines = ptsRaw.split('\n').map(l => l.trim()).filter(l => l !== '');
+    for (const line of lines) {
+      const m = line.match(/^(-?\d+)\s*,\s*(-?\d+)$/);
+      if (!m) {
+        if (errEl) errEl.textContent = `Formato inválido: "${line}" — use "x, y"`;
+        card.open = true;
+        invalid = true;
+        break;
+      }
+      sample_points.push([parseInt(m[1], 10), parseInt(m[2], 10)]);
+    }
+    if (invalid) break;
+
+    per_reference[name] = {
+      threshold: isNaN(thr) ? 30 : thr,
+      removal_target: {
+        min: minRaw !== '' ? parseFloat(minRaw) : null,
+        max: maxRaw !== '' ? parseFloat(maxRaw) : null,
+      },
+      sample_points,
+    };
+  }
+
+  if (invalid) {
+    st.textContent = 'Erro de validação';
+    st.style.color = 'var(--red)';
+    return;
+  }
+
+  try {
+    const r = await fetch(`${API}/api/chroma-per-reference`, {
+      method:  'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ per_reference }),
+    });
+    const d = await r.json();
+    if (d.ok) {
+      _ckPerReference = per_reference;
+      st.textContent = '✓ Configurações salvas';
+      st.style.color = 'var(--green)';
+    } else {
+      st.textContent = d.error ?? 'Erro ao salvar';
+      st.style.color = 'var(--red)';
+    }
+  } catch(e) {
+    st.textContent = 'Erro de conexão';
+    st.style.color = 'var(--red)';
+  }
+  setTimeout(() => { st.textContent = ''; }, 3000);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+buildDistPane();
+buildChromaPane();
+loadBreakdown();
+loadMetrics();
+loadChromaConfig().then(loadChromaReferenceScan);
+renderSessionHistory();
+connect();
+loadCycleInterval();
+
+setInterval(pollStatus,   2000);
+setInterval(pollLLM,     15000);
+setInterval(pollSupabase,20000);
+setInterval(loadBreakdown,60000);
+
+pollStatus();
+pollLLM();
+pollSupabase();
+
+async function loadCycleInterval() {
+  try {
+    const r = await fetch(`${API}/api/cycle-interval`);
+    const d = await r.json();
+    document.getElementById('inp-interval').value = d.seconds;
+  } catch(e) {}
+}
+
+async function setCycleInterval() {
+  const val = parseInt(document.getElementById('inp-interval').value, 10);
+  if (isNaN(val) || val < 10) { addLog('Intervalo mínimo: 10 segundos', 'warn'); return; }
+  try {
+    const r = await fetch(`${API}/api/cycle-interval`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({seconds: val}),
+    });
+    const d = await r.json();
+    if (!d.ok) addLog('Erro ao definir intervalo: ' + (d.error || '?'), 'err');
+  } catch(e) { addLog('Falha ao comunicar com o servidor', 'err'); }
+}
+</script>
+</body>
+</html>

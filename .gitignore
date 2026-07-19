@@ -1,0 +1,37 @@
+/ComfyUI/*
+!/ComfyUI/put_comfyui_installation_here
+env
+temp
+venv/
+.venv/
+node_modules/
+.pytest_cache/
+.env
+**/.env
+/unused_assets
+__pycache__/
+*.pyc
+*.pyo
+/old
+
+# Ferramentas/config de ambiente local — não versionar
+.claude/
+.vscode/
+
+# Documentação versionada em docs/, exceto o relatório de auditoria (uso interno)
+/docs/auditoria_repositorio.md
+
+# Runtime output — mantém a estrutura (.gitkeep), ignora o conteúdo gerado
+backend/generation_logs/*.log
+backend/generation_logs/5.2_logs/
+backend/metrics/*.json
+
+# Godot 4 — cache auto-gerado
+phasegen-godot/.godot/
+# Build/export local do jogo 
+phasegen-godot/game/
+phasegen-godot/export/
+phasegen-godot/exports/
+phasegen-godot/builds/
+# Credenciais de export - nunca commitar
+phasegen-godot/export_credentials.cfg

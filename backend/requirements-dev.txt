@@ -1,0 +1,7 @@
+# Backend development/test dependencies — pinned for reproducibility.
+# Install on top of the runtime deps with:
+#   pip install -r requirements.txt -r requirements-dev.txt
+# Run the test suite from backend/ with:
+#   python -m pytest
+
+pytest==9.1.1

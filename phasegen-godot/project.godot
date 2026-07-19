@@ -1,0 +1,33 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="phasegen-godot"
+run/main_scene="uid://cfpelof121e6l"
+config/features=PackedStringArray("4.5", "Forward Plus")
+config/icon="res://icon.svg"
+
+[autoload]
+
+IntroScreen="*res://autoloads/intro_screen.gd"
+Audio="*res://autoloads/audio.gd"
+Supabase="*res://autoloads/supabase.gd"
+CacheManager="*res://autoloads/cache_manager.gd"
+AssetLoader="*res://autoloads/asset_loader.gd"
+Weather="*res://autoloads/weather.gd"
+BiomeConfig="*res://autoloads/biome_config.gd"
+SceneTransition="*res://autoloads/scene_transition.gd"
+
+[display]
+
+window/size/viewport_width=1366
+window/size/viewport_height=936
+window/stretch/mode="canvas_items"

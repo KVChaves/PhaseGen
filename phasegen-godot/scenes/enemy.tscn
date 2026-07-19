@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3 uid="uid://cg5e3pqg71b2c"]
+
+[ext_resource type="Script" uid="uid://hwceu05bidha" path="res://scenes/enemy.gd" id="1_7p1mj"]
+
+[node name="Enemy" type="CharacterBody2D"]
+script = ExtResource("1_7p1mj")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]

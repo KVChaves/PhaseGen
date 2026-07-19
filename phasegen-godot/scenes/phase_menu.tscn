@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://dcjpd6fc7tbmh"]
+
+[ext_resource type="Script" uid="uid://cusedqrfyr2ex" path="res://scenes/phase_menu.gd" id="1_470x7"]
+
+[node name="PhaseMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_470x7")

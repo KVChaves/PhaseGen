@@ -1,0 +1,371 @@
+{
+  "429": {
+    "inputs": {
+      "vae_name": "orangemix.vae.pt"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "495": {
+    "inputs": {
+      "control_net_name": "control_v11p_sd15_openpose.pth"
+    },
+    "class_type": "ControlNetLoader",
+    "_meta": {
+      "title": "Load ControlNet Model"
+    }
+  },
+  "499": {
+    "inputs": {
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 64,
+      "temporal_overlap": 8,
+      "samples": [
+        "520",
+        0
+      ],
+      "vae": [
+        "429",
+        0
+      ]
+    },
+    "class_type": "VAEDecodeTiled",
+    "_meta": {
+      "title": "VAE Decode (Tiled)"
+    }
+  },
+  "501": {
+    "inputs": {
+      "control_net_name": "control_v11f1p_sd15_depth_fp16.safetensors"
+    },
+    "class_type": "ControlNetLoader",
+    "_meta": {
+      "title": "Load ControlNet Model"
+    }
+  },
+  "502": {
+    "inputs": {
+      "text": "embedding:easynegative, artifacts,signature,watermark,username,blur,CG,render,illustration,painting,sketch,cartoon,drawing,anime,monochrome,grayscale,tiling,morbid,mutilated,mutated hands,bad anatomy,bad proportions,extra limbs,too many fingers,bad hands,missing fingers, Wrong nails,too long nails,bad nails,deformed hands,deformed fingers, missing arms,extra arms,extra legs,bad legs,error legs,bad  feet,deformity,malformed limbs,abnormal body,deformed,boring pose,abnormal,long body,long limbs,fake eyes,unclear eyes,deformed iris,imperfect eyes,glowing eyes,big chin,long neck,double head,extra heads,head crop,more than one face,disfigured,Excessive saturation",
+      "clip": [
+        "506",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+  "505": {
+    "inputs": {
+      "stop_at_clip_layer": -2,
+      "clip": [
+        "513",
+        1
+      ]
+    },
+    "class_type": "CLIPSetLastLayer",
+    "_meta": {
+      "title": "CLIP Set Last Layer"
+    }
+  },
+  "506": {
+    "inputs": {
+      "stop_at_clip_layer": -1,
+      "clip": [
+        "514",
+        1
+      ]
+    },
+    "class_type": "CLIPSetLastLayer",
+    "_meta": {
+      "title": "CLIP Set Last Layer"
+    }
+  },
+  "507": {
+    "inputs": {
+      "width": 640,
+      "height": 640,
+      "batch_size": 1
+    },
+    "class_type": "EmptyLatentImage",
+    "_meta": {
+      "title": "Empty Latent Image"
+    }
+  },
+  "508": {
+    "inputs": {
+      "tile_size": 640,
+      "overlap": 64,
+      "temporal_size": 64,
+      "temporal_overlap": 8,
+      "pixels": [
+        "518",
+        0
+      ],
+      "vae": [
+        "429",
+        0
+      ]
+    },
+    "class_type": "VAEEncodeTiled",
+    "_meta": {
+      "title": "VAE Encode (Tiled)"
+    }
+  },
+  "509": {
+    "inputs": {
+      "image": "balanced-reference-op.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "511": {
+    "inputs": {
+      "image": "balanced-reference-d.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "512": {
+    "inputs": {
+      "stop_at_clip_layer": -2,
+      "clip": [
+        "522",
+        1
+      ]
+    },
+    "class_type": "CLIPSetLastLayer",
+    "_meta": {
+      "title": "CLIP Set Last Layer"
+    }
+  },
+  "513": {
+    "inputs": {
+      "lora_name": "PixelSpritesLora.safetensors",
+      "strength_model": 0.65,
+      "strength_clip": 1,
+      "model": [
+        "522",
+        0
+      ],
+      "clip": [
+        "512",
+        0
+      ]
+    },
+    "class_type": "LoraLoader",
+    "_meta": {
+      "title": "Load LoRA"
+    }
+  },
+  "514": {
+    "inputs": {
+      "lora_name": "aziib_pixel_style_zit.safetensors",
+      "strength_model": 0.8,
+      "strength_clip": 1,
+      "model": [
+        "513",
+        0
+      ],
+      "clip": [
+        "505",
+        0
+      ]
+    },
+    "class_type": "LoraLoader",
+    "_meta": {
+      "title": "Load LoRA"
+    }
+  },
+  "515": {
+    "inputs": {
+      "strength": 1,
+      "start_percent": 0,
+      "end_percent": 1,
+      "positive": [
+        "523",
+        0
+      ],
+      "negative": [
+        "502",
+        0
+      ],
+      "control_net": [
+        "495",
+        0
+      ],
+      "image": [
+        "509",
+        0
+      ],
+      "vae": [
+        "429",
+        0
+      ]
+    },
+    "class_type": "ControlNetApplyAdvanced",
+    "_meta": {
+      "title": "Apply ControlNet"
+    }
+  },
+  "518": {
+    "inputs": {
+      "image": "balanced-reference-latent.jpg"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image"
+    }
+  },
+  "519": {
+    "inputs": {
+      "strength": 0.8,
+      "start_percent": 0.1,
+      "end_percent": 0.7,
+      "positive": [
+        "515",
+        0
+      ],
+      "negative": [
+        "515",
+        1
+      ],
+      "control_net": [
+        "501",
+        0
+      ],
+      "image": [
+        "511",
+        0
+      ],
+      "vae": [
+        "429",
+        0
+      ]
+    },
+    "class_type": "ControlNetApplyAdvanced",
+    "_meta": {
+      "title": "Apply ControlNet"
+    }
+  },
+  "520": {
+    "inputs": {
+      "seed": 597996595957268,
+      "steps": 15,
+      "cfg": 4.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.82,
+      "model": [
+        "514",
+        0
+      ],
+      "positive": [
+        "519",
+        0
+      ],
+      "negative": [
+        "519",
+        1
+      ],
+      "latent_image": [
+        "508",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "521": {
+    "inputs": {
+      "images": [
+        "499",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image"
+    }
+  },
+  "522": {
+    "inputs": {
+      "ckpt_name": "revAnimated_v2Rebirth.safetensors"
+    },
+    "class_type": "CheckpointLoaderSimple",
+    "_meta": {
+      "title": "Load Checkpoint"
+    }
+  },
+  "523": {
+    "inputs": {
+      "text": "pixel,pixel art,pixelart,xiangsu,xiang su,full body,(((solid background))), aziib_pixel_style, side view, running, sequence frames, masterpiece,best quality, a light humanoid crystal golem knight, hunched posture, wearing fitted, tight crystal plate armor, tight crystal greaves on both legs, skin is pale and translucent, eyes glowing with soft blue light, crystal shards embedded in the shoulders, color palette: Pale Translucent Skin (#f0f0f0), Crystal Plate Armor (#34a8ff), Crystal Greaves (#4c72b0), Soft Blue Glow (#87ceeb), Shattered Crystal (#d3d3d3)",
+      "clip": [
+        "506",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)"
+    }
+  },
+  "524": {
+    "inputs": {
+      "filename_prefix": "ReferenceFrame",
+      "images": [
+        "529",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image"
+    }
+  },
+  "527": {
+    "inputs": {
+      "images": [
+        "529",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image"
+    }
+  },
+  "528": {
+    "inputs": {},
+    "class_type": "BRIA_RMBG_ModelLoader_Zho",
+    "_meta": {
+      "title": "🧹BRIA_RMBG Model Loader"
+    }
+  },
+  "529": {
+    "inputs": {
+      "rmbgmodel": [
+        "528",
+        0
+      ],
+      "image": [
+        "499",
+        0
+      ]
+    },
+    "class_type": "BRIA_RMBG_Zho",
+    "_meta": {
+      "title": "🧹BRIA RMBG"
+    }
+  }
+}

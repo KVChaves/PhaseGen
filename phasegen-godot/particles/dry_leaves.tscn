@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_1"]
+direction = Vector3(0.4, 1, 0)
+spread = 45.0
+initial_velocity_min = 20.0
+initial_velocity_max = 50.0
+gravity = Vector3(0, 0, 0)
+scale_min = 3.0
+scale_max = 8.0
+color = Color(0.7, 0.4, 0.1, 0.9)
+lifetime_randomness = 0.5
+emission_shape = 3
+emission_box_extents = Vector3(1600, 1, 0)
+
+[node name="DryLeaves" type="GPUParticles2D"]
+position = Vector2(1600, 100)
+amount = 25
+lifetime = 6.0
+preprocess = 6.0
+visibility_rect = Rect2(-200, -200, 3600, 1200)
+process_material = SubResource("ParticleProcessMaterial_1")

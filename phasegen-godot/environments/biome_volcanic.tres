@@ -1,0 +1,19 @@
+[gd_resource type="Environment" load_steps=1 format=3]
+
+[resource]
+background_mode = 0
+ambient_light_source = 2
+ambient_light_color = Color(0.545, 0.145, 0.0, 1)
+ambient_light_energy = 1.0
+fog_enabled = true
+fog_light_color = Color(0.42, 0.188, 0.125, 1)
+fog_density = 0.012
+glow_enabled = true
+glow_normalized = false
+glow_intensity = 0.9
+glow_strength = 1.0
+glow_bloom = 0.0
+glow_blend_mode = 2
+glow_hdr_threshold = 1.0
+glow_hdr_scale = 2.0
+glow_hdr_luminance_cap = 12.0

@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_1"]
+direction = Vector3(0, -1, 0)
+spread = 40.0
+initial_velocity_min = 8.0
+initial_velocity_max = 18.0
+gravity = Vector3(0, 0, 0)
+scale_min = 3.0
+scale_max = 8.0
+color = Color(0.6, 0.2, 1.0, 0.50)
+lifetime_randomness = 0.4
+emission_shape = 3
+emission_box_extents = Vector3(1600, 400, 0)
+
+[node name="EnergyWisps" type="GPUParticles2D"]
+position = Vector2(1600, 700)
+amount = 16
+lifetime = 7.0
+preprocess = 7.0
+visibility_rect = Rect2(-200, -200, 3600, 1200)
+process_material = SubResource("ParticleProcessMaterial_1")
